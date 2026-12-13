@@ -24,10 +24,44 @@ class PrivateMessageView(discord.ui.View):
     async def show_private_message(
         self, interaction: discord.Interaction, button: discord.ui.Button
     ):
-        await interaction.response.send_message(
-            "นี่คือข้อความส่วนตัวของคุณ เห็นได้เฉพาะคุณเท่านั้น",
-            ephemeral=True,
+        user = interaction.user
+        embed = discord.Embed(
+            title="รายละเอียดบัญชี Discord ของคุณ",
+            color=discord.Color.blurple(),
         )
+        embed.set_thumbnail(url=user.display_avatar.url)
+        embed.add_field(name="ชื่อผู้ใช้", value=user.name, inline=True)
+        embed.add_field(name="ชื่อที่แสดง", value=user.display_name, inline=True)
+        embed.add_field(name="User ID", value=str(user.id), inline=False)
+        embed.add_field(
+            name="สร้างบัญชีเมื่อ",
+            value=f"<t:{int(user.created_at.timestamp())}:F>",
+            inline=False,
+        )
+        embed.add_field(
+            name="ลิงก์รูปโปรไฟล์",
+            value=f"[เปิดรูปโปรไฟล์]({user.display_avatar.url})",
+            inline=False,
+        )
+
+        if isinstance(user, discord.Member):
+            embed.add_field(name="เซิร์ฟเวอร์", value=user.guild.name, inline=True)
+            if user.nick:
+                embed.add_field(name="ชื่อเล่นในเซิร์ฟเวอร์", value=user.nick, inline=True)
+            if user.joined_at:
+                embed.add_field(
+                    name="เข้าร่วมเซิร์ฟเวอร์เมื่อ",
+                    value=f"<t:{int(user.joined_at.timestamp())}:F>",
+                    inline=False,
+                )
+
+            roles = [role.mention for role in user.roles if not role.is_default()]
+            role_text = ", ".join(roles) if roles else "ไม่มีบทบาทเพิ่มเติม"
+            if len(role_text) > 1024:
+                role_text = role_text[:1020] + "..."
+            embed.add_field(name="ยศในเซิร์ฟเวอร์", value=role_text, inline=False)
+
+        await interaction.response.send_message(embed=embed, ephemeral=True)
 
 
 class DiscordBot(discord.Client):
@@ -56,7 +90,7 @@ async def ping(interaction: discord.Interaction):
 @bot.tree.command(name="panel", description="แสดงปุ่มเปิดข้อความส่วนตัว")
 async def panel(interaction: discord.Interaction):
     await interaction.response.send_message(
-        "กดปุ่มด้านล่างเพื่อดูข้อความที่เห็นได้เฉพาะคุณ",
+        "กดปุ่มด้านล่างเพื่อดูรายละเอียดบัญชีของคุณแบบส่วนตัว",
         view=PrivateMessageView(),
     )
 
