@@ -54,7 +54,6 @@ class PrivateMessageView(discord.ui.View):
                     value=f"<t:{int(user.joined_at.timestamp())}:F>",
                     inline=False,
                 )
-
             roles = [role.mention for role in user.roles if not role.is_default()]
             role_text = ", ".join(roles) if roles else "ไม่มีบทบาทเพิ่มเติม"
             if len(role_text) > 1024:
@@ -87,10 +86,10 @@ async def ping(interaction: discord.Interaction):
     await interaction.response.send_message(f"Pong! {round(bot.latency * 1000)} ms")
 
 
-@bot.tree.command(name="panel", description="แสดงปุ่มเปิดข้อความส่วนตัว")
+@bot.tree.command(name="ดูบัญชีของฉัน", description="แสดงปุ่มดูโปรไฟล์ Discord ของคุณ")
 async def panel(interaction: discord.Interaction):
     await interaction.response.send_message(
-        "กดปุ่มด้านล่างเพื่อดูรายละเอียดบัญชีของคุณแบบส่วนตัว",
+        "กดปุ่มด้านล่างเพื่อดูข้อความที่เห็นได้เฉพาะคุณ",
         view=PrivateMessageView(),
     )
 
