@@ -17,7 +17,7 @@ class PrivateMessageView(discord.ui.View):
         super().__init__(timeout=None)
 
     @discord.ui.button(
-        label="ดูข้อความส่วนตัว",
+        label="ดูโปรไฟล์ Discord ของฉัน",
         style=discord.ButtonStyle.primary,
         custom_id="private_message_button_v1",
     )
